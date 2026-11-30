@@ -20,6 +20,11 @@ Funcionalidade: Endpoints de Cliente
     Então o status da resposta consulta cliente deve ser 200
     E a resposta deve conter os dados do cliente
 
+  Cenário: Consultar um cliente inexistente
+    Dado que o cliente de id 999 não existe
+    Quando envio uma requisição GET para "/customer/999"
+    Então o status da resposta deve ser 404
+
   Cenário: Editar um cliente existente
     Dado que tenho os dados atualizados de um cliente existente
     Quando envio uma requisição PUT para "/customer/editCustomer/{id}" com os dados atualizados do cliente
