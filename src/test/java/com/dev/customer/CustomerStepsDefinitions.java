@@ -107,12 +107,18 @@ public class CustomerStepsDefinitions {
 
     @E("a resposta deve conter a lista de clientes")
     public void a_resposta_deve_conter_a_lista_de_clientes() {
-        final Customer[] responseCustomers = response.getBody().as(Customer[].class);
-        assertThat(responseCustomers.length, is(mockCustomerList.size()));
-        assertThat(responseCustomers[0].getName(), is(mockCustomerList.get(0).getName()));
-        assertThat(responseCustomers[0].getEmail(), is(mockCustomer.getEmail()));
-        assertThat(responseCustomers[0].getPhone(), is(mockCustomer.getPhone()));
-        assertThat(responseCustomers[0].getAddress(), is(mockCustomer.getAddress()));
+        final List<Customer> customers = Arrays.asList(response.as(Customer[].class));
+        assertThat(customers.size(), is(mockCustomerList.size()));
+        for (Customer expected : mockCustomerList) {
+            Customer actual = customers.stream()
+                    .filter(customer -> expected.getId().equals(customer.getId()))
+                    .findFirst()
+                    .orElseThrow(() -> new AssertionError("Missing customer ID " + expected.getId()));
+            assertThat(actual.getName(), is(expected.getName()));
+            assertThat(actual.getEmail(), is(expected.getEmail()));
+            assertThat(actual.getPhone(), is(expected.getPhone()));
+            assertThat(actual.getAddress(), is(expected.getAddress()));
+        }
     }
 
     // Cenário: Consultar um cliente pelo id
@@ -127,7 +133,13 @@ public class CustomerStepsDefinitions {
         mockCustomer.setPhone("123456789");
         mockCustomer.setAddress("Rua A, 123");
 
-        Mockito.when(customerService.getCustomerById(anyLong())).thenReturn(mockCustomer);
+        Mockito.when(customerService.getCustomerById(existingCustomerId)).thenReturn(mockCustomer);
+    }
+
+    @Dado("que o cliente de id {long} não existe")
+    public void clienteInexistente(Long id) {
+        Mockito.when(customerService.getCustomerById(id))
+                .thenThrow(new RuntimeException("Consumer not found with id: " + id));
     }
 
     @Quando("envio uma requisição GET para {string} com o id do cliente")
